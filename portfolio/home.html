@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edwin Arockiyasamy | Auto Electrician & Generator Mechanic</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --bg2: #0f1218;
+    --bg3: #161b24;
+    --surface: #1a2030;
+    --surface2: #202840;
+    --accent: #f59e0b;
+    --accent2: #ef4444;
+    --accent3: #3b82f6;
+    --text: #e8eaf0;
+    --muted: #8892a4;
+    --border: rgba(245,158,11,0.2);
+    --glow: 0 0 20px rgba(245,158,11,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; overflow-x:hidden; }
+
+  /* ===== ANIMATED ENGINE BACKGROUND ===== */
+  #engine-canvas { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; opacity:0.18; pointer-events:none; }
+
+  /* ===== NAV ===== */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(10,12,15,0.92); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+    padding:0 2rem; height:64px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .nav-brand { font-family:'Orbitron',sans-serif; font-size:1rem; color:var(--accent); letter-spacing:2px; }
+  .nav-links { display:flex; gap:2rem; list-style:none; }
+  .nav-links a { color:var(--muted); text-decoration:none; font-size:0.85rem; letter-spacing:1px; text-transform:uppercase; transition:color 0.3s; }
+  .nav-links a:hover { color:var(--accent); }
+  .hamburger { display:none; background:none; border:none; cursor:pointer; flex-direction:column; gap:5px; }
+  .hamburger span { width:24px; height:2px; background:var(--accent); display:block; transition:all 0.3s; }
+
+  /* ===== SECTIONS ===== */
+  section { position:relative; z-index:1; }
+  .section-inner { max-width:1100px; margin:0 auto; padding:5rem 2rem; }
+
+  /* ===== HERO ===== */
+  #hero {
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden;
+  }
+  .hero-content { text-align:center; position:relative; z-index:2; }
+  .hero-badge {
+    display:inline-block; background:rgba(245,158,11,0.1); border:1px solid var(--accent);
+    color:var(--accent); font-size:0.75rem; letter-spacing:3px; text-transform:uppercase;
+    padding:6px 16px; border-radius:2px; margin-bottom:1.5rem;
+  }
+  .hero-name {
+    font-family:'Orbitron',sans-serif; font-size:clamp(2.5rem,6vw,5rem);
+    font-weight:900; line-height:1; margin-bottom:0.5rem;
+    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 40%, #fff 70%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  }
+  .hero-title {
+    font-family:'Rajdhani',sans-serif; font-size:clamp(1.1rem,2.5vw,1.6rem);
+    color:var(--muted); letter-spacing:4px; text-transform:uppercase; margin-bottom:2rem;
+  }
+  .hero-divider { width:60px; height:3px; background:var(--accent); margin:0 auto 2rem; }
+  .hero-desc { max-width:580px; margin:0 auto 2.5rem; line-height:1.8; color:var(--muted); font-size:1rem; }
+  .hero-stats { display:flex; gap:2.5rem; justify-content:center; flex-wrap:wrap; margin-bottom:2.5rem; }
+  .stat { text-align:center; }
+  .stat-num { font-family:'Orbitron',sans-serif; font-size:2rem; font-weight:700; color:var(--accent); }
+  .stat-label { font-size:0.75rem; letter-spacing:2px; color:var(--muted); text-transform:uppercase; }
+  .hero-cta { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+  .btn-primary {
+    background:var(--accent); color:#0a0c0f; font-weight:600; padding:12px 28px;
+    border:none; cursor:pointer; font-family:'Rajdhani',sans-serif; font-size:1rem;
+    letter-spacing:2px; text-transform:uppercase; text-decoration:none;
+    transition:all 0.3s; clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+    display:inline-block;
+  }
+  .btn-primary:hover { background:#fbbf24; transform:translateY(-2px); }
+  .btn-outline {
+    background:transparent; color:var(--accent); font-weight:600; padding:12px 28px;
+    border:1px solid var(--accent); cursor:pointer; font-family:'Rajdhani',sans-serif;
+    font-size:1rem; letter-spacing:2px; text-transform:uppercase; text-decoration:none;
+    transition:all 0.3s; clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+    display:inline-block;
+  }
+  .btn-outline:hover { background:rgba(245,158,11,0.1); transform:translateY(-2px); }
+
+  /* Piston animation */
+  .piston-wrap { position:absolute; width:100%; height:100%; top:0; left:0; pointer-events:none; overflow:hidden; }
+  .spark { position:absolute; width:2px; height:2px; background:var(--accent); border-radius:50%; animation:spark-fly 2s ease-out infinite; opacity:0; }
+
+  @keyframes spark-fly {
+    0% { transform:translate(0,0) scale(1); opacity:1; }
+    100% { transform:translate(var(--tx),var(--ty)) scale(0); opacity:0; }
+  }
+
+  /* ===== SECTION HEADERS ===== */
+  .section-header { text-align:center; margin-bottom:3.5rem; }
+  .section-eyebrow { font-size:0.72rem; letter-spacing:4px; text-transform:uppercase; color:var(--accent); margin-bottom:0.75rem; display:block; }
+  .section-title { font-family:'Orbitron',sans-serif; font-size:clamp(1.6rem,3.5vw,2.4rem); font-weight:700; }
+  .section-line { width:50px; height:3px; background:var(--accent); margin:1rem auto 0; }
+
+  /* ===== ABOUT ===== */
+  #about { background:var(--bg2); }
+  .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; }
+  .about-photo-wrap { position:relative; }
+  .about-photo-frame {
+    width:100%; aspect-ratio:3/4; background:var(--surface);
+    border:1px solid var(--border); position:relative; overflow:hidden;
+    clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));
+  }
+  .about-photo-frame img { width:100%; height:100%; object-fit:cover; display:block; }
+  .about-photo-placeholder {
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:1rem; color:var(--muted);
+  }
+  .gear-icon { font-size:5rem; color:var(--accent); animation:spin 8s linear infinite; display:block; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .corner-accent {
+    position:absolute; width:30px; height:30px; border-color:var(--accent); border-style:solid;
+  }
+  .corner-accent.tl { top:10px; left:10px; border-width:2px 0 0 2px; }
+  .corner-accent.br { bottom:10px; right:10px; border-width:0 2px 2px 0; }
+  .about-text h3 { font-family:'Rajdhani',sans-serif; font-size:1.5rem; color:var(--accent); letter-spacing:2px; margin-bottom:1rem; text-transform:uppercase; }
+  .about-text p { color:var(--muted); line-height:1.9; margin-bottom:1rem; }
+  .about-details { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem 1.5rem; margin-top:1.5rem; }
+  .detail-row { display:flex; align-items:center; gap:0.5rem; font-size:0.9rem; }
+  .detail-label { color:var(--accent); font-family:'Rajdhani',sans-serif; font-weight:600; letter-spacing:1px; min-width:70px; }
+  .detail-val { color:var(--text); }
+
+  /* ===== SKILLS ===== */
+  #skills { background:var(--bg); }
+  .skills-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.5rem; }
+  .skill-card {
+    background:var(--surface); border:1px solid var(--border); padding:1.75rem;
+    position:relative; overflow:hidden; transition:all 0.4s; cursor:default;
+    clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));
+  }
+  .skill-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform 0.4s;
+  }
+  .skill-card:hover::before { transform:scaleX(1); }
+  .skill-card:hover { background:var(--surface2); box-shadow:var(--glow); transform:translateY(-4px); }
+  .skill-icon { font-size:2.2rem; margin-bottom:1rem; display:block; }
+  .skill-name { font-family:'Rajdhani',sans-serif; font-size:1.15rem; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:0.75rem; color:var(--text); }
+  .skill-bar-wrap { background:rgba(255,255,255,0.06); height:4px; border-radius:2px; overflow:hidden; margin-top:0.5rem; }
+  .skill-bar { height:100%; background:linear-gradient(90deg,var(--accent),#fbbf24); border-radius:2px; width:0; transition:width 1.2s cubic-bezier(0.4,0,0.2,1); }
+  .skill-pct { font-size:0.75rem; color:var(--accent); float:right; margin-top:-0.5rem; font-family:'Orbitron',sans-serif; }
+  .skill-desc { color:var(--muted); font-size:0.85rem; line-height:1.6; margin-top:0.5rem; }
+
+  /* ===== EXPERIENCE ===== */
+  #experience { background:var(--bg2); }
+  .timeline { position:relative; padding-left:2.5rem; }
+  .timeline::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:1px;
+    background:linear-gradient(180deg, var(--accent), transparent);
+  }
+  .timeline-item { position:relative; margin-bottom:3rem; }
+  .timeline-dot {
+    position:absolute; left:-2.5rem; top:0.35rem; width:12px; height:12px;
+    background:var(--accent); border:2px solid var(--bg2); border-radius:50%;
+    box-shadow:0 0 0 4px rgba(245,158,11,0.2);
+    animation:pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot { 0%,100% { box-shadow:0 0 0 4px rgba(245,158,11,0.2); } 50% { box-shadow:0 0 0 8px rgba(245,158,11,0.05); } }
+  .timeline-card {
+    background:var(--surface); border:1px solid var(--border); padding:1.75rem;
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);
+    transition:all 0.3s;
+  }
+  .timeline-card:hover { border-color:rgba(245,158,11,0.5); box-shadow:var(--glow); }
+  .timeline-role { font-family:'Rajdhani',sans-serif; font-size:1.25rem; font-weight:700; color:var(--accent); letter-spacing:1px; }
+  .timeline-company { color:var(--muted); font-size:0.9rem; margin-bottom:0.25rem; }
+  .timeline-duration { display:inline-block; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.3); color:var(--accent); font-size:0.7rem; letter-spacing:2px; padding:3px 10px; margin-bottom:1rem; }
+  .timeline-list { list-style:none; display:flex; flex-direction:column; gap:0.5rem; }
+  .timeline-list li { color:var(--muted); font-size:0.9rem; padding-left:1.2rem; position:relative; line-height:1.6; }
+  .timeline-list li::before { content:'▸'; position:absolute; left:0; color:var(--accent); font-size:0.75rem; top:2px; }
+
+  /* ===== PROJECTS ===== */
+  #projects { background:var(--bg); }
+  .projects-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1.5rem; }
+  .project-card {
+    background:var(--surface); border:1px solid var(--border); overflow:hidden;
+    transition:all 0.4s; position:relative;
+    clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,0 100%);
+  }
+  .project-card:hover { transform:translateY(-6px); box-shadow:0 20px 40px rgba(0,0,0,0.4),var(--glow); border-color:rgba(245,158,11,0.5); }
+  .project-visual {
+    height:160px; display:flex; align-items:center; justify-content:center;
+    font-size:4rem; position:relative; overflow:hidden;
+    background:linear-gradient(135deg,var(--bg3),var(--surface2));
+  }
+  .project-visual::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(transparent 50%,var(--surface));
+  }
+  .project-body { padding:1.5rem; }
+  .project-tag { font-size:0.68rem; letter-spacing:3px; text-transform:uppercase; color:var(--accent); margin-bottom:0.5rem; display:block; }
+  .project-title { font-family:'Rajdhani',sans-serif; font-size:1.2rem; font-weight:700; margin-bottom:0.5rem; letter-spacing:1px; }
+  .project-desc { color:var(--muted); font-size:0.87rem; line-height:1.7; }
+  .project-tags-wrap { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem; }
+  .tag { background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); color:var(--accent); font-size:0.7rem; padding:3px 10px; letter-spacing:1px; }
+
+  /* ===== EDUCATION ===== */
+  #education { background:var(--bg2); }
+  .edu-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; }
+  .edu-card {
+    background:var(--surface); border:1px solid var(--border); padding:1.75rem;
+    position:relative; overflow:hidden; transition:all 0.3s;
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  }
+  .edu-card:hover { border-color:rgba(245,158,11,0.5); transform:translateY(-4px); }
+  .edu-year { font-family:'Orbitron',sans-serif; font-size:0.75rem; color:var(--accent); letter-spacing:3px; margin-bottom:0.75rem; }
+  .edu-degree { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; letter-spacing:1px; margin-bottom:0.25rem; }
+  .edu-institute { color:var(--muted); font-size:0.85rem; margin-bottom:0.75rem; }
+  .edu-score {
+    display:inline-block; background:rgba(245,158,11,0.1); border:1px solid var(--accent);
+    color:var(--accent); font-family:'Orbitron',sans-serif; font-size:0.8rem; padding:4px 12px;
+  }
+  .edu-icon { position:absolute; top:1rem; right:1rem; font-size:2rem; opacity:0.12; }
+
+  /* ===== LANGUAGES ===== */
+  .lang-grid { display:flex; gap:1.5rem; flex-wrap:wrap; justify-content:center; margin-top:1.5rem; }
+  .lang-card {
+    background:var(--surface); border:1px solid var(--border); padding:1.25rem 2rem; text-align:center;
+    min-width:160px; position:relative; transition:all 0.3s;
+    clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  }
+  .lang-card:hover { border-color:rgba(245,158,11,0.5); }
+  .lang-name { font-family:'Rajdhani',sans-serif; font-size:1.1rem; font-weight:700; letter-spacing:2px; }
+  .lang-level { font-size:0.72rem; letter-spacing:2px; color:var(--accent); text-transform:uppercase; margin-top:0.25rem; }
+
+  /* ===== CONTACT ===== */
+  #contact { background:var(--bg); }
+  .contact-wrap { display:grid; grid-template-columns:1fr 1.5fr; gap:4rem; align-items:start; }
+  .contact-info h3 { font-family:'Rajdhani',sans-serif; font-size:1.8rem; color:var(--accent); letter-spacing:2px; text-transform:uppercase; margin-bottom:1rem; }
+  .contact-info p { color:var(--muted); line-height:1.8; margin-bottom:2rem; }
+  .contact-items { display:flex; flex-direction:column; gap:1rem; }
+  .contact-item {
+    display:flex; align-items:center; gap:1rem; padding:1rem 1.25rem;
+    background:var(--surface); border:1px solid var(--border); transition:all 0.3s;
+    clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+  }
+  .contact-item:hover { border-color:rgba(245,158,11,0.5); background:var(--surface2); }
+  .contact-item-icon { width:40px; height:40px; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; border-radius:50%; }
+  .contact-item-text strong { display:block; font-size:0.75rem; letter-spacing:2px; text-transform:uppercase; color:var(--accent); margin-bottom:2px; }
+  .contact-item-text span { color:var(--text); font-size:0.9rem; }
+  .contact-form { display:flex; flex-direction:column; gap:1.25rem; }
+  .form-group { display:flex; flex-direction:column; gap:0.5rem; }
+  .form-group label { font-size:0.72rem; letter-spacing:3px; text-transform:uppercase; color:var(--accent); }
+  .form-group input, .form-group textarea, .form-group select {
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+    padding:12px 16px; font-family:'Inter',sans-serif; font-size:0.9rem;
+    outline:none; transition:border-color 0.3s; resize:vertical;
+    clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%);
+  }
+  .form-group input:focus, .form-group textarea:focus { border-color:var(--accent); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+  .form-submit {
+    background:var(--accent); color:#0a0c0f; font-weight:700; padding:14px 32px;
+    border:none; cursor:pointer; font-family:'Rajdhani',sans-serif; font-size:1rem;
+    letter-spacing:3px; text-transform:uppercase; transition:all 0.3s; align-self:flex-start;
+    clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  }
+  .form-submit:hover { background:#fbbf24; transform:translateY(-2px); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background:var(--bg2); border-top:1px solid var(--border);
+    text-align:center; padding:2rem; color:var(--muted); font-size:0.85rem; position:relative; z-index:1;
+  }
+  footer span { color:var(--accent); }
+
+  /* ===== SCROLL ANIMATIONS ===== */
+  .reveal { opacity:0; transform:translateY(30px); transition:opacity 0.6s ease,transform 0.6s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .reveal-delay-1 { transition-delay:0.1s; }
+  .reveal-delay-2 { transition-delay:0.2s; }
+  .reveal-delay-3 { transition-delay:0.3s; }
+  .reveal-delay-4 { transition-delay:0.4s; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width:768px) {
+    .nav-links { display:none; }
+    .nav-links.open { display:flex; flex-direction:column; position:fixed; top:64px; left:0; right:0; background:rgba(10,12,15,0.98); padding:2rem; gap:1.5rem; border-bottom:1px solid var(--border); }
+    .hamburger { display:flex; }
+    .about-grid { grid-template-columns:1fr; }
+    .about-photo-wrap { max-width:280px; margin:0 auto; }
+    .contact-wrap { grid-template-columns:1fr; }
+    .form-row { grid-template-columns:1fr; }
+    .hero-stats { gap:1.5rem; }
+  }
+  @media (max-width:480px) {
+    .section-inner { padding:4rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Engine background canvas -->
+<canvas id="engine-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">E·A</div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="piston-wrap" id="sparks"></div>
+  <div class="hero-content">
+    <div class="hero-badge">⚡ Abu Dhabi, UAE</div>
+    <h1 class="hero-name">Edwin<br>Arockiyasamy</h1>
+    <p class="hero-title">Auto Electrician &amp; Generator Mechanic</p>
+    <div class="hero-divider"></div>
+    <p class="hero-desc">Skilled technician specializing in automotive electrical systems, ECU diagnostics, generator maintenance, and heavy equipment operation. Precision-driven, safety-first.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="counterYears">0</div><div class="stat-label">Years Experience</div></div>
+      <div class="stat"><div class="stat-num" id="counterTons">0</div><div class="stat-label">Ton Crane Capacity</div></div>
+      <div class="stat"><div class="stat-num" id="counterScore">0</div><div class="stat-label">% Apprentice Score</div></div>
+    </div>
+    <div class="hero-cta">
+      <a href="#contact" class="btn-primary">Hire Me</a>
+      <a href="#experience" class="btn-outline">View Experience</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">Who I Am</span>
+      <h2 class="section-title">About Me</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="about-grid">
+      <div class="about-photo-wrap reveal">
+        <div class="about-photo-frame">
+          <div class="about-photo-placeholder">
+            <span class="gear-icon">⚙️</span>
+            <span style="color:var(--muted);font-size:0.8rem;letter-spacing:2px;">TECHNICIAN</span>
+          </div>
+        </div>
+        <div class="corner-accent tl"></div>
+        <div class="corner-accent br"></div>
+      </div>
+      <div class="about-text reveal reveal-delay-2">
+        <h3>Precision. Power. Performance.</h3>
+        <p>I am a hands-on Auto Electrician and Generator Mechanic with over 5 years of experience diagnosing and repairing complex electrical systems across passenger vehicles, heavy equipment, and diesel-powered machinery in the UAE and India.</p>
+        <p>Currently based in Abu Dhabi, I bring a meticulous approach to every job — from interpreting ECU fault codes to maintaining high-capacity generators on active construction sites. I hold certifications from Bharat Heavy Electricals Limited and a Government ITI.</p>
+        <p>My multilingual ability (Tamil, Hindi, English) lets me collaborate effectively across the diverse workforces common in UAE's industrial sector.</p>
+        <div class="about-details">
+          <div class="detail-row"><span class="detail-label">📍 Location</span><span class="detail-val">Abu Dhabi, UAE</span></div>
+          <div class="detail-row"><span class="detail-label">📞 Phone</span><span class="detail-val">+971 56 196 8636</span></div>
+          <div class="detail-row"><span class="detail-label">✉️ Email</span><span class="detail-val">a.edwin05061998</span></div>
+          <div class="detail-row"><span class="detail-label">🗓️ DOB</span><span class="detail-val">5 June 1998</span></div>
+          <div class="detail-row"><span class="detail-label">🛂 Visa</span><span class="detail-val">UAE Employment</span></div>
+          <div class="detail-row"><span class="detail-label">🚗 License</span><span class="detail-val">Heavy Vehicles</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">Technical Expertise</span>
+      <h2 class="section-title">Core Skills</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <span class="skill-icon">🔌</span>
+        <div class="skill-name">Auto Electrical Diagnostics</div>
+        <div class="skill-desc">Fault tracing, wiring harness repair, short/open circuit diagnostics across all vehicle types.</div>
+        <div style="margin-top:1rem;">
+          <span class="skill-pct">95%</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-width="95"></div></div>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-delay-1">
+        <span class="skill-icon">⚡</span>
+        <div class="skill-name">ECU &amp; Electronic Systems</div>
+        <div class="skill-desc">Scan tool diagnostics, fault code interpretation, ABS, ECU, and sensor troubleshooting.</div>
+        <div style="margin-top:1rem;">
+          <span class="skill-pct">90%</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-width="90"></div></div>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-delay-2">
+        <span class="skill-icon">🔧</span>
+        <div class="skill-name">Alternator &amp; Starter Repair</div>
+        <div class="skill-desc">Overhaul, testing and replacement of starters, alternators, relays, fuses and batteries.</div>
+        <div style="margin-top:1rem;">
+          <span class="skill-pct">95%</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-width="95"></div></div>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-delay-3">
+        <span class="skill-icon">🏗️</span>
+        <div class="skill-name">Generator Maintenance</div>
+        <div class="skill-desc">Scheduled and emergency servicing of diesel-powered generators and construction site equipment.</div>
+        <div style="margin-top:1rem;">
+          <span class="skill-pct">92%</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-width="92"></div></div>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-delay-1">
+        <span class="skill-icon">🏗️</span>
+        <div class="skill-name">EOT Crane Operation (20T)</div>
+        <div class="skill-desc">Certified operator for Electric Overhead Travelling cranes up to 20-ton capacity with rigger skills.</div>
+        <div style="margin-top:1rem;">
+          <span class="skill-pct">88%</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-width="88"></div></div>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-delay-2">
+        <span class="skill-icon">🔩</span>
+        <div class="skill-name">Heavy Vehicle Maintenance</div>
+        <div class="skill-desc">Mechanical &amp; electrical repairs on forklifts, cranes, and large diesel-powered machinery.</div>
+        <div style="margin-top:1rem;">
+          <span class="skill-pct">87%</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-width="87"></div></div>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-delay-3">
+        <span class="skill-icon">📡</span>
+        <div class="skill-name">Vehicle Wiring &amp; Rewiring</div>
+        <div class="skill-desc">Full vehicle rewires, audio/lighting installation, immobilizers, and accessory integration.</div>
+        <div style="margin-top:1rem;">
+          <span class="skill-pct">93%</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-width="93"></div></div>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-delay-1">
+        <span class="skill-icon">🔬</span>
+        <div class="skill-name">Pipe Works &amp; Fabrication</div>
+        <div class="skill-desc">Straight &amp; bend pipe operations, marking &amp; fit-up works, BFW 600/720 machine proficiency.</div>
+        <div style="margin-top:1rem;">
+          <span class="skill-pct">80%</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-width="80"></div></div>
+        </div>
+      </div>
+      <div class="skill-card reveal reveal-delay-2">
+        <span class="skill-icon">🛡️</span>
+        <div class="skill-name">Safety &amp; Compliance</div>
+        <div class="skill-desc">Strict adherence to UAE site safety standards, PPE protocols, and manufacturer specifications.</div>
+        <div style="margin-top:1rem;">
+          <span class="skill-pct">96%</span>
+          <div class="skill-bar-wrap"><div class="skill-bar" data-width="96"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">Career History</span>
+      <h2 class="section-title">Work Experience</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="timeline-role">Generator Mechanic &amp; Auto Electrician</div>
+          <div class="timeline-company">Nael General Contracting (Owned by Nayel) — Al Ain, UAE</div>
+          <span class="timeline-duration">CURRENT POSITION</span>
+          <ul class="timeline-list">
+            <li>Diagnose and repair electrical faults in passenger vehicles, SUVs, and light commercial vehicles including wiring harness, short circuits, and open circuits.</li>
+            <li>Service and replace alternators, starters, batteries, relays, fuses, and sensor components to restore full electrical functionality.</li>
+            <li>Utilize diagnostic scan tools and multimeters to interpret fault codes and troubleshoot ECU, ABS, and other electronic control systems.</li>
+            <li>Perform installation and repair of vehicle lighting, audio systems, immobilizers, and ancillary electrical accessories.</li>
+            <li>Over 5 years of hands-on experience maintaining diesel-powered equipment and heavy machinery on construction sites.</li>
+            <li>Perform scheduled and emergency servicing to minimize downtime; coordinate with engineers and site supervisors for critical operations.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item reveal reveal-delay-1">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="timeline-role">Crane &amp; Rigger Operator / Heavy Vehicle Maintenance</div>
+          <div class="timeline-company">BHEL – Bharat Heavy Electricals Limited — India</div>
+          <span class="timeline-duration">PREVIOUS POSITION</span>
+          <ul class="timeline-list">
+            <li>Specialized in maintenance and repair of heavy vehicles including cranes, forklifts, and diesel-powered machinery.</li>
+            <li>Conducted inspections, diagnosed mechanical and electronic issues, performed corrective actions to manufacturer standards.</li>
+            <li>Operated and maintained Electric Overhead Travelling (EOT) cranes up to 20 tons capacity with strict safety compliance.</li>
+            <li>Assisted in material movement and heavy lifting operations supporting large-scale industrial and construction projects.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item reveal reveal-delay-2">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <div class="timeline-role">Mechanical Technician &amp; Crane Operator</div>
+          <div class="timeline-company">Bharat Heavy Electricals Limited — India</div>
+          <span class="timeline-duration">EARLIER ROLE</span>
+          <ul class="timeline-list">
+            <li>Proficient in edge preparation using BFW 600 machines; independently upgraded machine capability from 600 to 720 through technical expertise.</li>
+            <li>Performed marking &amp; fit-up works, straight &amp; bend pipe operations, and EOT crane operations up to 20-ton capacity.</li>
+            <li>Operated cranes and various industrial vehicles ensuring safe and efficient material handling in dynamic environments.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS / HIGHLIGHTS -->
+<section id="projects">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">Achievements &amp; Works</span>
+      <h2 class="section-title">Project Highlights</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="projects-grid">
+      <div class="project-card reveal">
+        <div class="project-visual">⚡</div>
+        <div class="project-body">
+          <span class="project-tag">Auto Electrical</span>
+          <div class="project-title">Fleet Electrical Overhaul</div>
+          <p class="project-desc">Complete rewiring and electrical system restoration of a multi-vehicle commercial fleet including ECU fault resolution, lighting systems, and accessory integration for a UAE contracting firm.</p>
+          <div class="project-tags-wrap">
+            <span class="tag">ECU Diagnostics</span><span class="tag">Rewiring</span><span class="tag">Fleet</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-visual">🔋</div>
+        <div class="project-body">
+          <span class="project-tag">Generator Systems</span>
+          <div class="project-title">Site Generator Program</div>
+          <p class="project-desc">Developed and executed a preventive maintenance schedule for diesel generators across multiple active construction sites, reducing unexpected downtime by ensuring systematic servicing cycles.</p>
+          <div class="project-tags-wrap">
+            <span class="tag">Diesel Engines</span><span class="tag">Preventive PM</span><span class="tag">Construction</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-2">
+        <div class="project-visual">🏗️</div>
+        <div class="project-body">
+          <span class="project-tag">Heavy Equipment</span>
+          <div class="project-title">BFW Machine Upgrade</div>
+          <p class="project-desc">Independently upgraded BFW 600 edge preparation machine capability to BFW 720 specification through technical modification and skill, enhancing production throughput at the BHEL facility.</p>
+          <div class="project-tags-wrap">
+            <span class="tag">Machine Upgrade</span><span class="tag">BHEL</span><span class="tag">Innovation</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-3">
+        <div class="project-visual">🔍</div>
+        <div class="project-body">
+          <span class="project-tag">Diagnostics</span>
+          <div class="project-title">Complex ABS &amp; ECU Fault Resolution</div>
+          <p class="project-desc">Systematic diagnosis and repair of intermittent ABS and engine ECU faults in SUVs using advanced scan tools — cases that had resisted standard repair attempts at other workshops.</p>
+          <div class="project-tags-wrap">
+            <span class="tag">ABS</span><span class="tag">ECU</span><span class="tag">Scan Tools</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-visual">🏋️</div>
+        <div class="project-body">
+          <span class="project-tag">Crane Operations</span>
+          <div class="project-title">Industrial Lifting Operations</div>
+          <p class="project-desc">Planned and executed safe heavy-lift operations using 20-ton EOT cranes for structural steel placement in large-scale industrial manufacturing projects at BHEL, India.</p>
+          <div class="project-tags-wrap">
+            <span class="tag">EOT 20T</span><span class="tag">Rigging</span><span class="tag">Safety</span>
+          </div>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-2">
+        <div class="project-visual">🔧</div>
+        <div class="project-body">
+          <span class="project-tag">Vehicle Systems</span>
+          <div class="project-title">Audio &amp; Security Retrofits</div>
+          <p class="project-desc">Professional installation of advanced audio systems, immobilizers, GPS trackers, and custom lighting across passenger vehicles and commercial units at the UAE workshop.</p>
+          <div class="project-tags-wrap">
+            <span class="tag">Audio</span><span class="tag">Immobilizer</span><span class="tag">Lighting</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">Qualifications</span>
+      <h2 class="section-title">Education &amp; Certifications</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="edu-grid">
+      <div class="edu-card reveal">
+        <span class="edu-icon">🎓</span>
+        <div class="edu-year">2018</div>
+        <div class="edu-degree">HRM – ACT Apprenticeship</div>
+        <div class="edu-institute">Bharat Heavy Electricals Limited<br><small style="color:var(--muted);font-size:0.75rem;">APP NO: A05V0033</small></div>
+        <div class="edu-score">89%</div>
+      </div>
+      <div class="edu-card reveal reveal-delay-1">
+        <span class="edu-icon">🔧</span>
+        <div class="edu-year">2016</div>
+        <div class="edu-degree">ITI – Mechanic Motor Vehicle</div>
+        <div class="edu-institute">Government Industrial Training Institute</div>
+        <div class="edu-score">74.9%</div>
+      </div>
+      <div class="edu-card reveal reveal-delay-2">
+        <span class="edu-icon">📚</span>
+        <div class="edu-year">2013</div>
+        <div class="edu-degree">SSLC – Secondary Education</div>
+        <div class="edu-institute">Government Boys Higher Secondary School</div>
+        <div class="edu-score">60%</div>
+      </div>
+    </div>
+
+    <!-- Languages -->
+    <div style="margin-top:4rem;" class="reveal">
+      <div class="section-header" style="margin-bottom:2rem;">
+        <span class="section-eyebrow">Communication</span>
+        <h2 class="section-title" style="font-size:1.6rem;">Languages</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="lang-grid">
+        <div class="lang-card reveal">
+          <div class="lang-name">Tamil</div>
+          <div class="lang-level">🌟 Native</div>
+        </div>
+        <div class="lang-card reveal reveal-delay-1">
+          <div class="lang-name">Hindi</div>
+          <div class="lang-level">✅ Fluent</div>
+        </div>
+        <div class="lang-card reveal reveal-delay-2">
+          <div class="lang-name">English</div>
+          <div class="lang-level">🔷 Intermediate</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-header reveal">
+      <span class="section-eyebrow">Get In Touch</span>
+      <h2 class="section-title">Contact Me</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="contact-wrap">
+      <div class="reveal">
+        <div class="contact-info">
+          <h3>Let's Work Together</h3>
+          <p>Looking for a reliable, skilled auto electrician or generator mechanic in the UAE? I'm available for full-time positions, contract work, and site-based engagements.</p>
+        </div>
+        <div class="contact-items">
+          <div class="contact-item">
+            <div class="contact-item-icon">📍</div>
+            <div class="contact-item-text"><strong>Location</strong><span>Abu Dhabi, UAE</span></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">📞</div>
+            <div class="contact-item-text"><strong>Phone / WhatsApp</strong><span>+971 56 196 8636</span></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">✉️</div>
+            <div class="contact-item-text"><strong>Email</strong><span>a.edwin05061998@gmail.com</span></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-item-icon">🕐</div>
+            <div class="contact-item-text"><strong>Availability</strong><span>Open to opportunities</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-2">
+        <form class="contact-form" onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fname">First Name</label>
+              <input type="text" id="fname" placeholder="John" required>
+            </div>
+            <div class="form-group">
+              <label for="lname">Last Name</label>
+              <input type="text" id="lname" placeholder="Smith">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="you@company.com" required>
+          </div>
+          <div class="form-group">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" placeholder="Job opportunity / Service inquiry" required>
+          </div>
+          <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" rows="5" placeholder="Tell me about the role or project..." required></textarea>
+          </div>
+          <button type="submit" class="form-submit">Send Message ⚡</button>
+          <div id="form-success" style="display:none;color:var(--accent);font-size:0.85rem;letter-spacing:1px;margin-top:0.5rem;">✅ Message received! Edwin will respond shortly.</div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p style="margin-bottom:0.5rem; font-family:'Orbitron',sans-serif; letter-spacing:3px; font-size:0.75rem; color:var(--accent);">EDWIN AROCKIYASAMY</p>
+  <p>Auto Electrician &amp; Generator Mechanic · <span>Abu Dhabi, UAE</span> · +971 56 196 8636</p>
+  <p style="margin-top:0.5rem;">Built with ⚡ for precision and performance</p>
+</footer>
+
+<script>
+// ===== ENGINE CANVAS ANIMATION =====
+(function(){
+  const canvas = document.getElementById('engine-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, frame = 0;
+
+  function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Engine parts definitions
+  function drawEngine(t){
+    ctx.clearRect(0,0,W,H);
+    const cx = W*0.5, cy = H*0.5;
+    const sc = Math.min(W,H) * 0.0007;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(sc, sc);
+
+    // Main crankshaft circle
+    ctx.beginPath();
+    ctx.arc(0, 0, 200, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(245,158,11,0.3)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Rotating crank arm
+    const crankAngle = t * 0.02;
+    const crankX = Math.cos(crankAngle) * 200;
+    const crankY = Math.sin(crankAngle) * 200;
+
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.lineTo(crankX, crankY);
+    ctx.strokeStyle = 'rgba(245,158,11,0.6)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Crank pin
+    ctx.beginPath();
+    ctx.arc(crankX, crankY, 14, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(245,158,11,0.4)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245,158,11,0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Center bearing
+    ctx.beginPath();
+    ctx.arc(0, 0, 25, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(245,158,11,0.15)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(245,158,11,0.6)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Connecting rod
+    const pistonY = -300 + Math.sin(crankAngle) * 60;
+    ctx.beginPath();
+    ctx.moveTo(crankX, crankY);
+    ctx.lineTo(0, pistonY);
+    ctx.strokeStyle = 'rgba(59,130,246,0.5)';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    // Piston
+    ctx.beginPath();
+    ctx.rect(-50, pistonY - 60, 100, 60);
+    ctx.fillStyle = 'rgba(59,130,246,0.12)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(59,130,246,0.5)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Cylinder walls
+    ctx.beginPath();
+    ctx.moveTo(-55, -500); ctx.lineTo(-55, pistonY - 30);
+    ctx.moveTo(55, -500); ctx.lineTo(55, pistonY - 30);
+    ctx.strokeStyle = 'rgba(245,158,11,0.2)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Gear teeth on outer ring
+    for(let i=0; i<24; i++){
+      const a = (i/24)*Math.PI*2 + t*0.008;
+      const r1 = 215, r2 = 235;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a)*r1, Math.sin(a)*r1);
+      ctx.lineTo(Math.cos(a)*r2, Math.sin(a)*r2);
+      ctx.strokeStyle = 'rgba(245,158,11,0.4)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // Second gear (smaller, counter-rotating)
+    const g2x = 380, g2y = 100, g2r = 100;
+    ctx.beginPath();
+    ctx.arc(g2x, g2y, g2r, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(245,158,11,0.2)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    for(let i=0; i<16; i++){
+      const a = (i/16)*Math.PI*2 - t*0.016;
+      ctx.beginPath();
+      ctx.moveTo(g2x + Math.cos(a)*g2r, g2y + Math.sin(a)*g2r);
+      ctx.lineTo(g2x + Math.cos(a)*(g2r+18), g2y + Math.sin(a)*(g2r+18));
+      ctx.strokeStyle = 'rgba(245,158,11,0.35)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // Rotating lines in g2
+    ctx.beginPath();
+    ctx.moveTo(g2x,g2y);
+    ctx.lineTo(g2x + Math.cos(-t*0.016)*g2r, g2y + Math.sin(-t*0.016)*g2r);
+    ctx.strokeStyle = 'rgba(245,158,11,0.5)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(g2x, g2y, 15, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(245,158,11,0.2)';
+    ctx.fill();
+    ctx.stroke();
+
+    // Circuit-like grid lines
+    ctx.setLineDash([4,12]);
+    ctx.strokeStyle = 'rgba(245,158,11,0.07)';
+    ctx.lineWidth = 1;
+    for(let x=-500; x<600; x+=80){
+      ctx.beginPath(); ctx.moveTo(x,-500); ctx.lineTo(x,500); ctx.stroke();
+    }
+    for(let y=-500; y<600; y+=80){
+      ctx.beginPath(); ctx.moveTo(-500,y); ctx.lineTo(600,y); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    ctx.restore();
+  }
+
+  function loop(){
+    drawEngine(frame++);
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// ===== SPARK EMITTERS =====
+(function(){
+  const wrap = document.getElementById('sparks');
+  function createSpark(){
+    const s = document.createElement('div');
+    s.className = 'spark';
+    const x = Math.random() * 100;
+    const y = Math.random() * 100;
+    const tx = (Math.random()-0.5) * 120 + 'px';
+    const ty = -(Math.random() * 80 + 20) + 'px';
+    s.style.cssText = `left:${x}%;top:${y}%;--tx:${tx};--ty:${ty};animation-duration:${1.2+Math.random()*1.5}s;animation-delay:${Math.random()*2}s;`;
+    wrap.appendChild(s);
+    setTimeout(()=>s.remove(), 4000);
+  }
+  setInterval(createSpark, 180);
+})();
+
+// ===== HAMBURGER =====
+document.getElementById('hamburger').addEventListener('click', function(){
+  document.getElementById('navLinks').classList.toggle('open');
+});
+document.getElementById('navLinks').querySelectorAll('a').forEach(a=>{
+  a.addEventListener('click',()=>document.getElementById('navLinks').classList.remove('open'));
+});
+
+// ===== SCROLL REVEAL =====
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      // Animate skill bars when visible
+      const bar = e.target.querySelector('.skill-bar');
+      if(bar) bar.style.width = bar.dataset.width + '%';
+    }
+  });
+}, { threshold:0.12 });
+revealEls.forEach(el=>observer.observe(el));
+
+// ===== COUNTER ANIMATION =====
+function animateCounter(el, target, suffix){
+  let start = 0;
+  const step = target/60;
+  const t = setInterval(()=>{
+    start = Math.min(start+step, target);
+    el.textContent = Math.round(start) + (suffix||'');
+    if(start >= target) clearInterval(t);
+  }, 25);
+}
+
+const heroObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      animateCounter(document.getElementById('counterYears'), 5, '+');
+      animateCounter(document.getElementById('counterTons'), 20, 'T');
+      animateCounter(document.getElementById('counterScore'), 89, '%');
+      heroObserver.disconnect();
+    }
+  });
+}, {threshold:0.3});
+heroObserver.observe(document.querySelector('#hero'));
+
+// ===== CONTACT FORM =====
+function handleSubmit(e){
+  e.preventDefault();
+  document.getElementById('form-success').style.display = 'block';
+  e.target.reset();
+  setTimeout(()=>document.getElementById('form-success').style.display='none', 5000);
+}
+
+// ===== ACTIVE NAV =====
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', ()=>{
+  let current = '';
+  sections.forEach(s=>{
+    if(window.scrollY >= s.offsetTop - 100) current = s.id;
+  });
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.style.color = a.getAttribute('href') === '#'+current ? 'var(--accent)' : '';
+  });
+});
+</script>
+</body>
+</html>
